@@ -1,3 +1,21 @@
+## v1.14.0
+
+### 🚀 Features:
+
+- Introduce Authorization Code + PKCE for Volvo login, replacing the legacy `pi.flow` flow while preserving the MQTT OTP workflow.
+- This release uses the current mobile-app OAuth client; support for Volvo's new Developer Portal OAuth clients remains future work.
+
+### 🐛 Bug Fixes:
+
+- Handle Volvo's regional HTTP resume redirect safely and validate OAuth callbacks and state.
+- Prevent credentials and tokens from being forwarded to untrusted redirect destinations.
+
+### 🧰 Maintenance:
+
+- Add `.dockerignore` to exclude local credentials, virtual environments, caches, tests, and development assets from Docker build contexts.
+
+Thanks to @bazza2000 for the OAuth/PKCE implementation, and to @simonses1 for live testing and co-authoring the redirect fix.
+
 ## v1.13.7
 
 ### 🐛 Bug Fixes:

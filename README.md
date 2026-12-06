@@ -18,6 +18,22 @@ Home Assistant thread can be found [here](https://community.home-assistant.io/t/
 
 <b>Important note: The Volvo api currently ONLY works in these [countries](https://developer.volvocars.com/terms-and-conditions/apis-supported-locations/)</b>
 
+> [!WARNING]
+> **Volvo ID migration — action required by January 31, 2027.** Volvo says Developer Portal OAuth applications with client IDs beginning `dc-` will stop working after this date. If your application is affected:
+>
+> 1. Sign in to the [Volvo Cars Developer Portal](https://developer.volvocars.com/account/#your-api-applications).
+> 2. Create and publish a replacement application. Volvo says the new client ID begins with `vid-dc-` and that the application has a new client secret and VCC API key. Follow Volvo's [migration instructions](https://developer.volvocars.com/news/volvoid-migration/).
+> 3. Replace the old VCC API key in your Volvo2MQTT configuration:
+>    - **Docker Compose with `env_file: .env`:** update the `vccapikey` value in `CONF_volvoData`. For example:
+>      ```dotenv
+>      CONF_volvoData='@json {"username": "YOUR_VOLVO_EMAIL", "password": "YOUR_VOLVO_PASSWORD", "vin": "", "vccapikey": ["YOUR_NEW_VCC_API_KEY"]}'
+>      ```
+>      Keep your existing username, password, and VIN; replace only the API key.
+>    - **Docker Compose `environment`:** update the `vccapikey` in the `CONF_volvoData` JSON value in `docker-compose.yml`.
+>    - **Home Assistant add-on:** replace the key in the `volvoData` → `vccapikey` option.
+>
+> Save the configuration and recreate/restart the container or add-on. The current Volvo2MQTT configuration accepts the VCC API key, but does not yet provide fields for the new OAuth client ID and client secret. Do not add those credentials to `.env` or `docker-compose.yml`; wait for a Volvo2MQTT release with instructions for the new OAuth flow before relying on them.
+
 If you like my work:<br>
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/U7U8MFXCF)
 
