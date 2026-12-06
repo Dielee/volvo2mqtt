@@ -1,3 +1,16 @@
+## v1.14.1
+
+### 🐛 Bug Fixes:
+
+- Send an empty JSON object with lock/unlock commands to address Volvo API HTTP 415 `UNSUPPORTED_MEDIA_TYPE` errors reported in #339.
+- Limit the change to lock/unlock; climatization requests and sensor reads remain unchanged.
+
+### 🧰 Maintenance:
+
+- Add regression tests for lock/unlock request bodies and unchanged climatization requests.
+
+Thanks to @askogrand for reporting #339, identifying the request-format problem, and testing the lock workaround.
+
 ## v1.14.0
 
 ### 🚀 Features:
