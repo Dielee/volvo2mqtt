@@ -1,3 +1,15 @@
+## v1.14.2
+
+### 🐛 Bug Fixes:
+
+- Extend the empty JSON request body fix to `climatization-start` and `climatization-stop` to address Volvo API HTTP 415 `UNSUPPORTED_MEDIA_TYPE` errors.
+- Apply the same fix to scheduled climatization starts, which use the same command endpoint.
+- Preserve the lock/unlock fix from v1.14.1; sensor reads and OAuth requests remain unchanged.
+
+### 🧰 Maintenance:
+
+- Update regression tests to require valid empty JSON bodies for both climatization commands.
+
 ## v1.14.1
 
 ### 🐛 Bug Fixes:

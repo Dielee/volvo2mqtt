@@ -50,7 +50,7 @@ class CommandRequestTests(unittest.TestCase):
                 self.assertEqual(request.body, b"{}")
                 self.assertEqual(self.send.call_args.kwargs["timeout"], 20)
 
-    def test_climate_commands_keep_their_existing_empty_body(self):
+    def test_climate_commands_send_valid_empty_json(self):
         for url in (CLIMATE_START_URL, CLIMATE_STOP_URL):
             with self.subTest(url=url):
                 self.send.reset_mock()
@@ -60,8 +60,10 @@ class CommandRequestTests(unittest.TestCase):
                 request = self.send.call_args.args[0]
                 self.assertEqual(request.url, url.format("test-vin"))
                 self.assertEqual(request.method, "POST")
-                self.assertIsNone(request.body)
-                self.assertEqual(request.headers["Content-Length"], "0")
+                self.assertEqual(request.headers["content-type"], "application/json")
+                self.assertEqual(request.headers["Content-Length"], "2")
+                self.assertEqual(request.body, b"{}")
+                self.assertEqual(self.send.call_args.kwargs["timeout"], 20)
 
 
 if __name__ == "__main__":
