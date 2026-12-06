@@ -13,7 +13,7 @@ from config import settings
 from babel.dates import format_datetime
 from json import JSONDecodeError
 from const import charging_system_states, charging_connection_states, door_states, window_states, \
-    VEHICLES_URL, VEHICLE_DETAILS_URL, RECHARGE_STATE_URL, CLIMATE_START_URL, \
+    VEHICLES_URL, VEHICLE_DETAILS_URL, RECHARGE_STATE_URL, CLIMATE_START_URL, CAR_LOCK_URL, CAR_UNLOCK_URL, \
     WINDOWS_STATE_URL, LOCK_STATE_URL, TYRE_STATE_URL, supported_entities, FUEL_BATTERY_STATE_URL, \
     STATISTICS_URL, ENGINE_DIAGNOSTICS_URL, VEHICLE_DIAGNOSTICS_URL, API_BACKEND_STATUS, WARNINGS_URL, engine_states, \
     otp_max_loops
@@ -428,7 +428,8 @@ def api_call(url, method, vin, sensor_id=None, force_update=False, key_change=Fa
     elif method == "POST":
         logging.debug(f"Starting {method} call against {url}")
         try:
-            response = session.post(url.format(vin), timeout=20)
+            payload = {} if url in (CAR_LOCK_URL, CAR_UNLOCK_URL) else None
+            response = session.post(url.format(vin), json=payload, timeout=20)
         except requests.exceptions.RequestException as e:
             logging.error(f"Error getting data from {url} : {e}")
             return None
