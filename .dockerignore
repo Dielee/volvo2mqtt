@@ -1,0 +1,12 @@
+.git
+.venv
+venv
+.idea
+.env
+.env.*
+**/__pycache__
+*.py[cod]
+*.log
+*.log.*
+tests
+img
