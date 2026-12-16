@@ -66,5 +66,53 @@ class CommandRequestTests(unittest.TestCase):
                 self.assertEqual(self.send.call_args.kwargs["timeout"], 20)
 
 
+class ParseEnergyApiDataTests(unittest.TestCase):
+    """Energy state properties may be returned as an error object without `value`."""
+
+    ERROR_PROPERTY = {
+        "status": "ERROR",
+        "code": "PROPERTY_NOT_FOUND",
+        "message": "No valid value could be found for the requested resource",
+    }
+    ENERGY_SENSORS = (
+        "battery_charge_level",
+        "electric_range",
+        "charging_system_status",
+        "charging_connection_status",
+        "estimated_charging_time",
+        "estimated_charging_finish_time",
+    )
+
+    def test_error_property_without_value_is_treated_as_missing(self):
+        for sensor_id in self.ENERGY_SENSORS:
+            with self.subTest(sensor_id=sensor_id):
+                data = {
+                    "batteryChargeLevel": dict(self.ERROR_PROPERTY),
+                    "electricRange": dict(self.ERROR_PROPERTY),
+                    "chargingStatus": dict(self.ERROR_PROPERTY),
+                    "chargerConnectionStatus": dict(self.ERROR_PROPERTY),
+                    "estimatedChargingTimeToTargetBatteryChargeLevel": dict(self.ERROR_PROPERTY),
+                }
+                self.assertIsNone(volvo.parse_api_data(data, sensor_id))
+
+    def test_estimated_charging_time_error_while_charging(self):
+        data = {
+            "chargingStatus": {"status": "OK", "value": "CHARGING"},
+            "estimatedChargingTimeToTargetBatteryChargeLevel": dict(self.ERROR_PROPERTY),
+        }
+        self.assertEqual(volvo.parse_api_data(data, "estimated_charging_time"), "")
+        self.assertIsNone(volvo.parse_api_data(data, "estimated_charging_finish_time"))
+
+    def test_valid_energy_values_are_still_parsed(self):
+        data = {
+            "batteryChargeLevel": {"status": "OK", "value": 80},
+            "chargingStatus": {"status": "OK", "value": "CHARGING"},
+            "estimatedChargingTimeToTargetBatteryChargeLevel": {"status": "OK", "value": 42},
+        }
+        self.assertEqual(volvo.parse_api_data(data, "battery_charge_level"), 80)
+        self.assertEqual(volvo.parse_api_data(data, "charging_system_status"), "Charging")
+        self.assertEqual(volvo.parse_api_data(data, "estimated_charging_time"), 42)
+
+
 if __name__ == "__main__":
     unittest.main()
