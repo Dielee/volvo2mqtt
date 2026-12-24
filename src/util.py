@@ -5,6 +5,7 @@ import re
 import sys
 import config
 import json
+import oauth
 from google_play_scraper import app
 from logging import handlers
 from datetime import datetime
@@ -177,6 +178,10 @@ def validate_settings():
         if isinstance(setting_keys, list):
             if len(setting_keys) > 3:
                 raise Exception("Settings invalid! Maximum allowed vccapikeys are three!")
+
+        region = settings.volvoData.get("region") or oauth.DEFAULT_REGION
+        if region not in oauth.REGIONS:
+            raise Exception("Settings invalid! Region must be one of: " + ", ".join(oauth.REGIONS))
 
         update_interval = settings["updateInterval"]
         if update_interval < 60:

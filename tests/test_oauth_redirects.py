@@ -57,6 +57,52 @@ class RedirectSafetyTests(unittest.TestCase):
                 with self.assertRaises(oauth.OAuthError):
                     oauth.validate_identity_url(upgraded)
 
+    @patch("oauth.create_pkce_pair", return_value=("verifier", "challenge"))
+    def test_region_select_page_is_answered_before_login(self, _pkce):
+        for region in ("local", "federated"):
+            with self.subTest(region=region):
+                session = Mock()
+                session.headers = {}
+                session.get.return_value = Mock(
+                    text=(
+                        '{"pageId":"region-select",'
+                        '"loginAction":"https://auth.volvocars.com/region?a=1&amp;b=2"}'
+                    ),
+                )
+                session.post.return_value = Mock(
+                    status_code=200,
+                    text=(
+                        '{"pageId":"login",'
+                        '"loginAction":"https://auth.volvocars.com/login"}'
+                    ),
+                )
+
+                _, _, action = oauth.start_login(session, "agent", region)
+
+                self.assertEqual(action, "https://auth.volvocars.com/login")
+                session.post.assert_called_once_with(
+                    "https://auth.volvocars.com/region?a=1&b=2",
+                    data={"region": region},
+                    timeout=30,
+                    allow_redirects=False,
+                )
+
+    @patch("oauth.create_pkce_pair", return_value=("verifier", "challenge"))
+    def test_unknown_region_is_rejected_without_posting(self, _pkce):
+        session = Mock()
+        session.headers = {}
+        session.get.return_value = Mock(
+            text=(
+                '{"pageId":"region-select",'
+                '"loginAction":"https://auth.volvocars.com/region"}'
+            ),
+        )
+
+        with self.assertRaises(oauth.OAuthError):
+            oauth.start_login(session, "agent", "europe")
+
+        session.post.assert_not_called()
+
     def test_credentials_follow_only_validated_get_redirect(self):
         session = Mock()
         session.post.return_value = Mock(

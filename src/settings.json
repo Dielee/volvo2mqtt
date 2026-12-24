@@ -15,6 +15,7 @@
     "username": "",
     "password": "",
     "vin": "",
+    "region": "local",
 	  "vccapikey": []
   }
 }

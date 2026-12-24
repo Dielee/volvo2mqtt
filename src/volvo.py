@@ -67,7 +67,8 @@ def login_with_otp(token_path=None):
     logging.info("Starting login with OTP")
     auth_session = requests.session()
     user_agent = "vca-android/" + util.get_volvo_app_version()
-    verifier, state, login_action = oauth.start_login(auth_session, user_agent)
+    region = settings.volvoData.get("region") or oauth.DEFAULT_REGION
+    verifier, state, login_action = oauth.start_login(auth_session, user_agent, region)
     otp_action = oauth.submit_credentials(
         auth_session,
         login_action,

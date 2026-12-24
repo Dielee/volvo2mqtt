@@ -151,7 +151,7 @@ Please note to fill in your settings inside the environment variables.
   -e CONF_updateInterval=300 \
   -e CONF_babelLocale='de' \
   -e CONF_mqtt='@json {"broker": "", "username": "", "password": "", "port": 1883}' \
-  -e CONF_volvoData='@json {"username": "", "password": "", "vin": "", "vccapikey": ["key1", "key2"]}' \
+  -e CONF_volvoData='@json {"username": "", "password": "", "vin": "", "region": "local", "vccapikey": ["key1", "key2"]}' \
   -e TZ='Europe/Berlin' \
   --name volvo2mqtt \
   ghcr.io/dielee/volvo2mqtt:latest
@@ -176,6 +176,7 @@ Here is what every option means:
 | `CONF_volvoData`          | `json`    | `username`                            | **required** | Normally your email address to login into the Volvo App. |
 | `CONF_volvoData`          | `json`    | `password`                            | **required** | Your password to login into the Volvo App. |
 | `CONF_volvoData`          | `json`    | `vin`                                 | optional     | A single VIN like "VIN1" or a list of VINs like "["VIN1", "VIN2"]". Leave this empty if you don't know your VIN. The addon will use every car that is tied to your account. |
+| `CONF_volvoData`          | `json`    | `region`                              | `local`      | Region of your Volvo ID, selected during the Volvo sign-in. Allowed values: `local` for every country outside the Americas (e.g. Europe, Asia, Africa, Oceania), or `federated` for the Americas (e.g. USA, Canada). Use the region you chose when you created your Volvo ID. |
 | `CONF_volvoData`          | `json`    | `vccapikey`                           | **required** | VCCAPIKEY linked with your volvo developer account. Get your Vccapi key from [here](https://developer.volvocars.com/account/). <b>Starting version 1.8.0, it is possible to define multiple keys, like this: `["vccapikey1", "vccapikey2", "vccapikey3", "etc..."]`</b> |
 | `CONF_debug`              | `string`  |                                       | optional     | Debug option (true/false). Normally you don't need this. |
 | `TZ`                      | `string`  |                                       | **required** | Container timezone eg "Europe/Berlin" from [here](https://docs.diladele.com/docker/timezones.html)|
