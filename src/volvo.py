@@ -509,31 +509,31 @@ def parse_api_data(data, sensor_id=None):
                      "charging_connection_status", "estimated_charging_time", "estimated_charging_finish_time"]:
 
         if sensor_id == "battery_charge_level":
-            return data["batteryChargeLevel"]["value"] if util.keys_exists(data, "batteryChargeLevel") and data["batteryChargeLevel"]["value"] is not None else None
+            return data["batteryChargeLevel"]["value"] if util.keys_exists(data, "batteryChargeLevel", "value") and data["batteryChargeLevel"]["value"] is not None else None
         elif sensor_id == "electric_range":
             return util.convert_metric_values(data["electricRange"]["value"]) \
-                if util.keys_exists(data, "electricRange") and data["electricRange"]["value"] is not None else None
+                if util.keys_exists(data, "electricRange", "value") and data["electricRange"]["value"] is not None else None
         elif sensor_id == "charging_system_status":
             return charging_system_states[data["chargingStatus"]["value"]] \
-                if util.keys_exists(data, "chargingStatus") and data["chargingStatus"]["value"] is not None else None
+                if util.keys_exists(data, "chargingStatus", "value") and data["chargingStatus"]["value"] is not None else None
         elif sensor_id == "charging_connection_status":
             return charging_connection_states[data["chargerConnectionStatus"]["value"]] \
-                if util.keys_exists(data, "chargerConnectionStatus") and data["chargerConnectionStatus"]["value"] is not None else None
+                if util.keys_exists(data, "chargerConnectionStatus", "value") and data["chargerConnectionStatus"]["value"] is not None else None
         elif sensor_id == "estimated_charging_time":
-            if util.keys_exists(data, "chargingStatus") and data["chargingStatus"]["value"] is not None:
+            if util.keys_exists(data, "chargingStatus", "value") and data["chargingStatus"]["value"] is not None:
                 charging_system_state = charging_system_states[data["chargingStatus"]["value"]]
                 if charging_system_state == "Charging":
                     return data["estimatedChargingTimeToTargetBatteryChargeLevel"]["value"] if util.keys_exists(data,
-                                                                                      "estimatedChargingTimeToTargetBatteryChargeLevel") and data["estimatedChargingTimeToTargetBatteryChargeLevel"]["value"] is not None else ""
+                                                                                      "estimatedChargingTimeToTargetBatteryChargeLevel", "value") and data["estimatedChargingTimeToTargetBatteryChargeLevel"]["value"] is not None else ""
                 else:
                     return 0
             return None
         elif sensor_id == "estimated_charging_finish_time":
-            if util.keys_exists(data, "estimatedChargingTimeToTargetBatteryChargeLevel") and data["estimatedChargingTimeToTargetBatteryChargeLevel"]["value"] is not None:
-                charging_system_state = charging_system_states[data["chargingStatus"]["value"]] if util.keys_exists(data, "chargingStatus") and data["chargingStatus"]["value"] is not None else None
+            if util.keys_exists(data, "estimatedChargingTimeToTargetBatteryChargeLevel", "value") and data["estimatedChargingTimeToTargetBatteryChargeLevel"]["value"] is not None:
+                charging_system_state = charging_system_states[data["chargingStatus"]["value"]] if util.keys_exists(data, "chargingStatus", "value") and data["chargingStatus"]["value"] is not None else None
                 if charging_system_state == "Charging":
                     charging_time = int(
-                        data["estimatedChargingTimeToTargetBatteryChargeLevel"]["value"] if util.keys_exists(data, "estimatedChargingTimeToTargetBatteryChargeLevel") and data["estimatedChargingTimeToTargetBatteryChargeLevel"]["value"] is not None
+                        data["estimatedChargingTimeToTargetBatteryChargeLevel"]["value"] if util.keys_exists(data, "estimatedChargingTimeToTargetBatteryChargeLevel", "value") and data["estimatedChargingTimeToTargetBatteryChargeLevel"]["value"] is not None
                         else 0)
                     charging_finished = datetime.now(util.TZ) + timedelta(minutes=charging_time)
                     return format_datetime(charging_finished, format="medium", locale=settings["babelLocale"])
