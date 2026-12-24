@@ -12,6 +12,9 @@ CLIENT_ID = "mo2qy9h_10"
 REDIRECT_URI = "vca://www.volvocars.com/l/vca/oauth/callback"
 AUTH_URL = "https://volvoid.eu.volvocars.com/as/authorization.oauth2"
 TOKEN_URL = "https://volvoid.eu.volvocars.com/as/token.oauth2"
+# "local" is every country outside the Americas, "federated" is the Americas.
+REGIONS = ("local", "federated")
+DEFAULT_REGION = "local"
 SCOPES = (
     "openid email profile "
     "care_by_volvo:financial_information:invoice:read "
@@ -83,7 +86,7 @@ def authorization_params(challenge, state):
     }
 
 
-def start_login(auth_session, user_agent):
+def start_login(auth_session, user_agent, region=DEFAULT_REGION):
     verifier, challenge = create_pkce_pair()
     state = secrets.token_urlsafe(32)
     auth_session.headers.update({
@@ -96,7 +99,25 @@ def start_login(auth_session, user_agent):
         timeout=30,
     )
     response.raise_for_status()
+    if extract_page_id(response.text) == "region-select":
+        response = select_region(auth_session, response, region)
     return verifier, state, extract_login_action(response.text)
+
+
+def select_region(auth_session, response, region=DEFAULT_REGION):
+    if region not in REGIONS:
+        raise OAuthError("Unsupported Volvo ID region: " + str(region))
+    action = extract_login_action(response.text)
+    validate_identity_url(action)
+    response = auth_session.post(
+        action,
+        data={"region": region},
+        timeout=30,
+        allow_redirects=False,
+    )
+    response = follow_identity_redirects(auth_session, response)
+    response.raise_for_status()
+    return response
 
 
 def submit_credentials(auth_session, action, username, password):

@@ -26,6 +26,7 @@ options:
     username: null
     password: null
     vin: ""
+    region: "local"
     vccapikey:
         - null
 schema:
@@ -44,6 +45,7 @@ schema:
     username: match(^([a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+)|(\+\d{5,20})$)
     password: str
     vin: str?
+    region: list(local|federated)?
     vccapikey:
         - match(^\b\w{32}\b$)
 arch:
